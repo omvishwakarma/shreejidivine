@@ -13,6 +13,10 @@ export const maxDuration = 30
 import { applyCartRewards } from '@/lib/cartRewards'
 import { calcShippingFee, getStoreSettings, orderTotal } from '@/lib/shipping'
 import {
+  onlinePaymentDiscountAmount,
+  resolveOnlinePaymentDiscountPercent,
+} from '@/lib/onlineDiscount'
+import {
   buildOrderLineItems,
   maybeSaveAddress,
   orderPayloadFromShipping,
@@ -118,11 +122,18 @@ export async function POST(request) {
     const settings = await getStoreSettings()
     const rewards = applyCartRewards(subtotal, settings.cartRewards, Math.max(0, subtotal - discount))
     const shippingFee = calcShippingFee(subtotal, settings)
+    const merchandiseBeforeOnline = Math.max(0, subtotal - discount - rewards.discount)
+    const onlineDiscountPercent = resolveOnlinePaymentDiscountPercent(settings)
+    const onlineDiscount = onlinePaymentDiscountAmount(
+      merchandiseBeforeOnline,
+      onlineDiscountPercent
+    )
     const total = orderTotal({
       subtotal,
       shipping: shippingFee,
       discount,
       rewardDiscount: rewards.discount,
+      onlineDiscount,
     })
 
     await maybeSaveAddress(
@@ -146,6 +157,8 @@ export async function POST(request) {
           discount,
           rewardDiscount: rewards.discount,
           rewardLabel: rewards.label,
+          onlineDiscount,
+          onlineDiscountPercent,
           couponCode,
           couponType,
           couponValue,
@@ -187,6 +200,8 @@ export async function POST(request) {
         discount,
         rewardDiscount: rewards.discount,
         rewardLabel: rewards.label,
+        onlineDiscount,
+        onlineDiscountPercent,
         couponCode,
         couponType,
         couponValue,
@@ -198,24 +213,33 @@ export async function POST(request) {
 
     const razorpay = getRazorpayClient()
     const amountPaise = toPaise(total)
-    const merchandiseAfterDiscount = Math.max(
-      0,
-      subtotal - discount - rewards.discount
-    )
-    const lineItemsTotalPaise = toPaise(merchandiseAfterDiscount)
-    const rzpLineItems = buildMagicRazorpayLineItems(lineItems)
-    const rzpOrder = await razorpay.orders.create({
+    const magicCheckout = settings.razorpayMagicCheckoutEnabled === true
+    const rzpPayload = {
       amount: amountPaise,
       currency: 'INR',
       receipt: order.orderNumber,
-      line_items_total: lineItemsTotalPaise,
-      line_items: rzpLineItems,
       notes: {
         orderId: order._id.toString(),
         orderNumber: order.orderNumber,
-        prediscount_applied: String(toPaise(discount + rewards.discount)),
+        prediscount_applied: String(
+          toPaise(discount + rewards.discount + onlineDiscount)
+        ),
+        magic_checkout: magicCheckout ? '1' : '0',
+        online_discount_pct: String(onlineDiscountPercent),
       },
-    })
+    }
+
+    // Magic Checkout needs line_items; omit them for Standard Checkout.
+    if (magicCheckout) {
+      const merchandiseAfterDiscount = Math.max(
+        0,
+        merchandiseBeforeOnline - onlineDiscount
+      )
+      rzpPayload.line_items_total = toPaise(merchandiseAfterDiscount)
+      rzpPayload.line_items = buildMagicRazorpayLineItems(lineItems)
+    }
+
+    const rzpOrder = await razorpay.orders.create(rzpPayload)
 
     order.razorpayOrderId = rzpOrder.id
     await order.save()
@@ -232,6 +256,7 @@ export async function POST(request) {
       razorpayOrderId: rzpOrder.id,
       orderId: order._id.toString(),
       orderNumber: order.orderNumber,
+      magicCheckout,
       customer: {
         name: data.shipping.fullName,
         email: gate.auth.email || '',

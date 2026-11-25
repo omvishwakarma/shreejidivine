@@ -52,6 +52,8 @@ export default function CheckoutMobile({
   subtotal,
   discount,
   rewardOffers = [],
+  onlineDiscount = 0,
+  onlineDiscountPercent = 0,
   shippingFee,
   total,
   shipSettings,
@@ -109,7 +111,8 @@ export default function CheckoutMobile({
     return sum + unit * item.quantity
   }, 0)
   const rewardDiscount = rewardOffers.reduce((sum, offer) => sum + offer.off, 0)
-  const saveAmount = Math.max(0, mrpTotal - subtotal) + discount + rewardDiscount
+  const saveAmount =
+    Math.max(0, mrpTotal - subtotal) + discount + rewardDiscount + onlineDiscount
   const title = STEPS[currentIndex]?.label || 'Checkout'
 
   function clearField(key) {
@@ -456,6 +459,12 @@ export default function CheckoutMobile({
                   <span>−{formatINR(offer.off)}</span>
                 </div>
               ))}
+              {onlineDiscount > 0 ? (
+                <div className="is-save">
+                  <span>Online payment ({onlineDiscountPercent}% off)</span>
+                  <span>−{formatINR(onlineDiscount)}</span>
+                </div>
+              ) : null}
               <div>
                 <span>Shipping</span>
                 <span className={shippingFee === 0 ? 'is-free' : ''}>
@@ -512,11 +521,19 @@ export default function CheckoutMobile({
             <div className="ck-pay-row">
               <button
                 type="button"
-                className={`ck-pay ${paymentMethod === 'RAZORPAY' ? 'is-active' : ''}`}
+                className={`ck-pay ck-pay--online ${paymentMethod === 'RAZORPAY' ? 'is-active' : ''}`}
                 onClick={() => setPaymentMethod('RAZORPAY')}
               >
+                {onlineDiscountPercent > 0 ? (
+                  <span className="ck-pay__offer">Extra {onlineDiscountPercent}% OFF</span>
+                ) : null}
                 <strong>Online</strong>
-                <span>UPI / Card</span>
+                <span className="ck-pay__sub">UPI / Card</span>
+                {onlineDiscountPercent > 0 ? (
+                  <span className="ck-pay__hint">
+                    Save more vs COD · additional {onlineDiscountPercent}% off
+                  </span>
+                ) : null}
               </button>
               {codEnabled ? (
                 <button
@@ -525,10 +542,16 @@ export default function CheckoutMobile({
                   onClick={() => setPaymentMethod('COD')}
                 >
                   <strong>Cash on delivery</strong>
-                  <span>Pay when the order arrives</span>
+                  <span className="ck-pay__sub">Pay when the order arrives</span>
                 </button>
               ) : null}
             </div>
+            {onlineDiscountPercent > 0 ? (
+              <p className="ck-pay-note">
+                Pay online and get <strong>{onlineDiscountPercent}% additional off</strong> on
+                your order.
+              </p>
+            ) : null}
             <label className="ck-terms">
               <input
                 type="checkbox"

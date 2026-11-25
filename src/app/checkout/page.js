@@ -16,6 +16,10 @@ import '../ecom.css'
 import './checkout.css'
 import { checkoutFieldErrors } from './checkoutValidation'
 import { applyCartRewards, shippingFeeFor } from '../../lib/cartRewards'
+import {
+  onlinePaymentDiscountAmount,
+  resolveOnlinePaymentDiscountPercent,
+} from '../../lib/onlineDiscount'
 import CheckoutOffers from '../../components/CheckoutOffers'
 import AbandonedCartSync from '../../components/AbandonedCartSync'
 import { purchaseMeta, trackMeta } from '../../lib/meta'
@@ -346,6 +350,8 @@ export default function CheckoutPage() {
             ? `+${rawContact}`
             : rawContact
 
+      const magicCheckout =
+        payload.magicCheckout === true || shipSettings?.razorpayMagicCheckoutEnabled === true
       const rzp = new window.Razorpay({
         key: payload.keyId,
         amount: payload.amount,
@@ -354,8 +360,9 @@ export default function CheckoutPage() {
         description: `Order ${payload.orderNumber}`,
         order_id: payload.razorpayOrderId,
         retry: { enabled: false },
-        one_click_checkout: true,
-        show_coupons: true,
+        ...(magicCheckout
+          ? { one_click_checkout: true, show_coupons: true }
+          : {}),
         prefill: {
           name: payload.customer?.name || '',
           email: payload.customer?.email || user?.email || '',
@@ -507,11 +514,17 @@ export default function CheckoutPage() {
     shipSettings.cartRewards,
     Math.max(0, subtotal - discount)
   )
-  const merchandiseTotal = Math.max(0, subtotal - discount - rewards.discount)
+  const merchandiseBeforeOnline = Math.max(0, subtotal - discount - rewards.discount)
+  const onlineDiscountPercent = resolveOnlinePaymentDiscountPercent(shipSettings)
+  const onlineDiscount =
+    paymentMethod === 'RAZORPAY'
+      ? onlinePaymentDiscountAmount(merchandiseBeforeOnline, onlineDiscountPercent)
+      : 0
+  const merchandiseTotal = Math.max(0, merchandiseBeforeOnline - onlineDiscount)
   const codMinOrder = Math.max(0, Number(shipSettings?.codMinOrder) || 0)
   const codEnabled =
     shipSettings?.codEnabled !== false &&
-    (codMinOrder <= 0 || merchandiseTotal >= codMinOrder)
+    (codMinOrder <= 0 || merchandiseBeforeOnline >= codMinOrder)
   const shippingFee = shippingFeeFor(subtotal, shipSettings)
   const total = merchandiseTotal + shippingFee
 
@@ -557,6 +570,8 @@ export default function CheckoutPage() {
           subtotal={subtotal}
           discount={discount}
           rewardOffers={rewards.offers}
+          onlineDiscount={onlineDiscount}
+          onlineDiscountPercent={onlineDiscountPercent}
           shippingFee={shippingFee}
           total={total}
           shipSettings={shipSettings}
@@ -791,11 +806,19 @@ export default function CheckoutPage() {
               <div className="ck-pay-row">
                 <button
                   type="button"
-                  className={`ck-pay ${paymentMethod === 'RAZORPAY' ? 'is-active' : ''}`}
+                  className={`ck-pay ck-pay--online ${paymentMethod === 'RAZORPAY' ? 'is-active' : ''}`}
                   onClick={() => setPaymentMethod('RAZORPAY')}
                 >
+                  {onlineDiscountPercent > 0 ? (
+                    <span className="ck-pay__offer">Extra {onlineDiscountPercent}% OFF</span>
+                  ) : null}
                   <strong>Online</strong>
-                  <span>UPI / Card</span>
+                  <span className="ck-pay__sub">UPI / Card</span>
+                  {onlineDiscountPercent > 0 ? (
+                    <span className="ck-pay__hint">
+                      Save more vs COD · additional {onlineDiscountPercent}% off
+                    </span>
+                  ) : null}
                 </button>
                 {codEnabled ? (
                   <button
@@ -804,10 +827,16 @@ export default function CheckoutPage() {
                     onClick={() => setPaymentMethod('COD')}
                   >
                     <strong>COD</strong>
-                    <span>Pay on delivery</span>
+                    <span className="ck-pay__sub">Pay on delivery</span>
                   </button>
                 ) : null}
               </div>
+              {onlineDiscountPercent > 0 ? (
+                <p className="ck-pay-note">
+                  Pay online and get <strong>{onlineDiscountPercent}% additional off</strong> on
+                  your order.
+                </p>
+              ) : null}
             </section>
           </div>
 
@@ -901,6 +930,12 @@ export default function CheckoutPage() {
                     <span>−{formatINR(offer.off)}</span>
                   </div>
                 ))}
+                {onlineDiscount > 0 ? (
+                  <div className="ck-discount">
+                    <span>Online payment ({onlineDiscountPercent}% off)</span>
+                    <span>−{formatINR(onlineDiscount)}</span>
+                  </div>
+                ) : null}
                 <div className="ck-total">
                   <span>Total</span>
                   <span>{formatINR(total)}</span>

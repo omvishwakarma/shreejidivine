@@ -29,11 +29,24 @@ export function shippingNote(settings) {
   return `Shipping ₹${Math.round(fee).toLocaleString('en-IN')}`
 }
 
-export function orderTotal({ subtotal, shipping, discount = 0, rewardDiscount = 0 }) {
+export {
+  onlinePaymentDiscountAmount,
+  resolveOnlinePaymentDiscountPercent,
+} from '@/lib/onlineDiscount'
+
+export function orderTotal({
+  subtotal,
+  shipping,
+  discount = 0,
+  rewardDiscount = 0,
+  onlineDiscount = 0,
+}) {
   const base = Math.max(0, Number(subtotal) || 0)
   const off = Math.min(
     base,
-    Math.max(0, Number(discount) || 0) + Math.max(0, Number(rewardDiscount) || 0)
+    Math.max(0, Number(discount) || 0) +
+      Math.max(0, Number(rewardDiscount) || 0) +
+      Math.max(0, Number(onlineDiscount) || 0)
   )
   return Math.max(0, base - off) + Math.max(0, Number(shipping) || 0)
 }

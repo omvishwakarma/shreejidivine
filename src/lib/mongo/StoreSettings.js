@@ -84,6 +84,10 @@ const DEFAULTS = {
   codEnabled: true,
   /** COD hidden when order merchandise value is below this (₹). 0 = no minimum. */
   codMinOrder: 100,
+  /** Razorpay Magic Checkout (one_click + line_items). Off = Standard Checkout. */
+  razorpayMagicCheckoutEnabled: false,
+  /** Extra % off when customer pays online (0 = off). Applied after coupon/rewards. */
+  onlinePaymentDiscountPercent: 10,
 }
 
 const instagramShopLookSchema = new mongoose.Schema(
@@ -205,6 +209,16 @@ const storeSettingsSchema = new mongoose.Schema(
     whatsappNumber: { type: String, default: DEFAULTS.whatsappNumber },
     codEnabled: { type: Boolean, default: true },
     codMinOrder: { type: Number, default: DEFAULTS.codMinOrder },
+    razorpayMagicCheckoutEnabled: {
+      type: Boolean,
+      default: DEFAULTS.razorpayMagicCheckoutEnabled,
+    },
+    onlinePaymentDiscountPercent: {
+      type: Number,
+      default: DEFAULTS.onlinePaymentDiscountPercent,
+      min: 0,
+      max: 100,
+    },
     testimonials: {
       type: [testimonialSchema],
       default: () => DEFAULT_TESTIMONIALS.map((t) => ({ ...t })),
@@ -280,6 +294,12 @@ storeSettingsSchema.methods.toJSONSafe = function () {
       this.codMinOrder == null || Number.isNaN(Number(this.codMinOrder))
         ? DEFAULTS.codMinOrder
         : Math.max(0, Number(this.codMinOrder)),
+    razorpayMagicCheckoutEnabled: this.razorpayMagicCheckoutEnabled === true,
+    onlinePaymentDiscountPercent:
+      this.onlinePaymentDiscountPercent == null ||
+      Number.isNaN(Number(this.onlinePaymentDiscountPercent))
+        ? DEFAULTS.onlinePaymentDiscountPercent
+        : Math.max(0, Math.min(100, Math.round(Number(this.onlinePaymentDiscountPercent)))),
     updatedAt: this.updatedAt,
   }
 }

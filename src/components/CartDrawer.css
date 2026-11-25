@@ -112,6 +112,24 @@
   -webkit-overflow-scrolling: touch;
 }
 
+.cart-drawer .cart-line {
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 1rem;
+  column-gap: 1rem;
+  align-items: start;
+}
+
+.cart-drawer .cart-line__media {
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
+}
+
+.cart-drawer .cart-line__body {
+  padding-left: 0.15rem;
+  min-width: 0;
+}
+
 .cart-drawer .cart-panel__footer {
   flex: 0 0 auto;
   padding: 0;

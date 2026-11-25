@@ -19,6 +19,8 @@ export async function GET() {
         note: 'Pan-India free shipping on all orders',
         codEnabled: true,
         codMinOrder: 100,
+        razorpayMagicCheckoutEnabled: false,
+        onlinePaymentDiscountPercent: 10,
       },
       { status: 200 }
     )

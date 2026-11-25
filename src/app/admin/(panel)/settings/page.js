@@ -10,6 +10,8 @@ const EMPTY = {
   freeShippingMinOrder: 0,
   codEnabled: true,
   codMinOrder: 100,
+  razorpayMagicCheckoutEnabled: false,
+  onlinePaymentDiscountPercent: 10,
   cartRewards: [],
   heroVideoDesktop: '',
   heroVideoMobile: '',
@@ -296,6 +298,8 @@ export default function AdminSettingsPage() {
       freeShippingMinOrder: data.settings?.freeShippingMinOrder ?? 0,
       codEnabled: data.settings?.codEnabled !== false,
       codMinOrder: data.settings?.codMinOrder ?? 100,
+      razorpayMagicCheckoutEnabled: data.settings?.razorpayMagicCheckoutEnabled === true,
+      onlinePaymentDiscountPercent: data.settings?.onlinePaymentDiscountPercent ?? 10,
       cartRewards: data.settings?.cartRewards || [],
       heroVideoDesktop: data.settings?.heroVideoDesktop || '',
       heroVideoMobile: data.settings?.heroVideoMobile || '',
@@ -363,6 +367,11 @@ export default function AdminSettingsPage() {
           freeShippingMinOrder: Number(form.freeShippingMinOrder) || 0,
           codEnabled: form.codEnabled !== false,
           codMinOrder: Math.max(0, Number(form.codMinOrder) || 0),
+          razorpayMagicCheckoutEnabled: form.razorpayMagicCheckoutEnabled === true,
+          onlinePaymentDiscountPercent: Math.max(
+            0,
+            Math.min(100, Math.round(Number(form.onlinePaymentDiscountPercent) || 0))
+          ),
           cartRewards: (form.cartRewards || [])
             .map((reward) => ({
               amount: Number(reward.amount) || 0,
@@ -412,6 +421,8 @@ export default function AdminSettingsPage() {
         freeShippingMinOrder: data.settings.freeShippingMinOrder,
         codEnabled: data.settings.codEnabled !== false,
         codMinOrder: data.settings.codMinOrder ?? 100,
+        razorpayMagicCheckoutEnabled: data.settings.razorpayMagicCheckoutEnabled === true,
+        onlinePaymentDiscountPercent: data.settings.onlinePaymentDiscountPercent ?? 10,
         cartRewards: data.settings.cartRewards || [],
         heroVideoDesktop: data.settings.heroVideoDesktop || '',
         heroVideoMobile: data.settings.heroVideoMobile || '',
@@ -1159,6 +1170,41 @@ export default function AdminSettingsPage() {
                 disabled={form.codEnabled === false}
               />
               <small>COD is hidden below this amount. Set 0 for no minimum.</small>
+            </label>
+            <label className="admin-toggle" style={{ gridColumn: '1 / -1' }}>
+              <input
+                type="checkbox"
+                checked={form.razorpayMagicCheckoutEnabled === true}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, razorpayMagicCheckoutEnabled: e.target.checked }))
+                }
+              />
+              <span>
+                <strong>
+                  {form.razorpayMagicCheckoutEnabled
+                    ? 'Razorpay Magic Checkout on'
+                    : 'Razorpay Magic Checkout off'}
+                </strong>
+                <small>
+                  Off = Standard Razorpay Checkout. On = Magic one-click + coupons in Razorpay.
+                </small>
+              </span>
+            </label>
+            <label className="admin-field">
+              <span>Online payment extra discount (%)</span>
+              <input
+                type="number"
+                min="0"
+                max="100"
+                step="1"
+                value={form.onlinePaymentDiscountPercent}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, onlinePaymentDiscountPercent: e.target.value }))
+                }
+              />
+              <small>
+                Extra % off when customer chooses Online (after coupon/rewards). Set 0 to disable.
+              </small>
             </label>
           </div>
 

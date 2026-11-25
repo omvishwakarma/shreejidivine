@@ -305,6 +305,17 @@ export default function OrderDetailClient() {
                         <span>−{formatINR(order.rewardDiscount)}</span>
                       </div>
                     ) : null}
+                    {order.onlineDiscount > 0 ? (
+                      <div>
+                        <span>
+                          Online payment
+                          {order.onlineDiscountPercent
+                            ? ` (${order.onlineDiscountPercent}% off)`
+                            : ''}
+                        </span>
+                        <span>−{formatINR(order.onlineDiscount)}</span>
+                      </div>
+                    ) : null}
                     <div className="od-rows__total">
                       <span>Total paid / due</span>
                       <span>{formatINR(order.total)}</span>
