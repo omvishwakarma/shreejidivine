@@ -146,8 +146,9 @@ export async function storeUpload({
   return { url, provider: 'local' }
 }
 
+/** Local `next start` / `next dev` can fall back to the live storefront when the token can't read private blobs. */
 function canUseLiveBlobFallback() {
-  return !process.env.VERCEL && process.env.NODE_ENV !== 'production'
+  return !process.env.VERCEL && !process.env.AWS_LAMBDA_FUNCTION_NAME
 }
 
 async function fetchBlobFromLiveSite(pathname) {
