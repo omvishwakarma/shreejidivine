@@ -10,8 +10,13 @@ function emptyForm() {
     slug: '',
     title: 'Certified Astrologer',
     subtitle: '',
+    brand: '',
     photo: '',
     qualificationsText: '',
+    expertiseText: '',
+    legacy: '',
+    vision: '',
+    motto: '',
     bio: '',
     highlight: '',
     whatsapp: '',
@@ -28,14 +33,26 @@ function slugify(value) {
     .replace(/^-|-$/g, '')
 }
 
+function linesToList(text) {
+  return String(text || '')
+    .split('\n')
+    .map((line) => line.replace(/^[-•*\s]+/, '').trim())
+    .filter(Boolean)
+}
+
 function toForm(item) {
   return {
     name: item.name || '',
     slug: item.slug || '',
     title: item.title || 'Certified Astrologer',
     subtitle: item.subtitle || '',
+    brand: item.brand || '',
     photo: item.photo || '',
     qualificationsText: (item.qualifications || []).join('\n'),
+    expertiseText: (item.expertise || []).join('\n'),
+    legacy: item.legacy || '',
+    vision: item.vision || '',
+    motto: item.motto || '',
     bio: item.bio || '',
     highlight: item.highlight || '',
     whatsapp: item.whatsapp || '',
@@ -50,11 +67,13 @@ function toPayload(form) {
     slug: slugify(form.slug || form.name),
     title: form.title.trim() || 'Certified Astrologer',
     subtitle: form.subtitle.trim(),
+    brand: form.brand.trim(),
     photo: form.photo.trim(),
-    qualifications: form.qualificationsText
-      .split('\n')
-      .map((line) => line.replace(/^[-•*\s]+/, '').trim())
-      .filter(Boolean),
+    qualifications: linesToList(form.qualificationsText),
+    expertise: linesToList(form.expertiseText),
+    legacy: form.legacy.trim(),
+    vision: form.vision.trim(),
+    motto: form.motto.trim(),
     bio: form.bio.trim(),
     highlight: form.highlight.trim(),
     whatsapp: form.whatsapp.trim(),
@@ -210,7 +229,7 @@ export default function AdminAstrologersPage() {
           <p className="admin-kicker">Content</p>
           <h1 className="admin-page-title">Astrologers</h1>
           <p className="admin-page-sub" style={{ marginBottom: 0 }}>
-            Public URL: /astrologer/slug — e.g. /astrologer/priyanka
+            Public URL: /astrologer/slug — e.g. /astrologer/riya-gupta
           </p>
         </div>
         <button type="button" className="admin-btn" onClick={openAdd} disabled={saving}>
@@ -267,7 +286,15 @@ export default function AdminAstrologersPage() {
               <input
                 value={form.subtitle}
                 onChange={(e) => setForm((f) => ({ ...f, subtitle: e.target.value }))}
-                placeholder="Jyotish Consultant"
+                placeholder="Astrologicriya"
+              />
+            </label>
+            <label>
+              <span>Brand</span>
+              <input
+                value={form.brand}
+                onChange={(e) => setForm((f) => ({ ...f, brand: e.target.value }))}
+                placeholder="Astrologicriya"
               />
             </label>
             <label>
@@ -298,22 +325,61 @@ export default function AdminAstrologersPage() {
           </label>
 
           <label style={{ display: 'block', marginTop: '1rem' }}>
-            <span>Qualifications (one per line)</span>
-            <textarea
-              rows={5}
-              value={form.qualificationsText}
-              onChange={(e) => setForm((f) => ({ ...f, qualificationsText: e.target.value }))}
-              placeholder={'Science Graduate (B.Sc.)\nJyotish Praveen\nJyotish Visharad'}
+            <span>Motto</span>
+            <input
+              value={form.motto}
+              onChange={(e) => setForm((f) => ({ ...f, motto: e.target.value }))}
+              placeholder="Ancestral Wisdom. Spiritual Guidance. Modern Perspective."
             />
           </label>
 
           <label style={{ display: 'block', marginTop: '1rem' }}>
-            <span>Professional profile</span>
+            <span>Qualifications (one per line)</span>
             <textarea
-              rows={8}
+              rows={4}
+              value={form.qualificationsText}
+              onChange={(e) => setForm((f) => ({ ...f, qualificationsText: e.target.value }))}
+              placeholder={'Master of Arts (M.A.)\nBachelor of Commerce (B.Com.)'}
+            />
+          </label>
+
+          <label style={{ display: 'block', marginTop: '1rem' }}>
+            <span>Areas of expertise (one per line)</span>
+            <textarea
+              rows={6}
+              value={form.expertiseText}
+              onChange={(e) => setForm((f) => ({ ...f, expertiseText: e.target.value }))}
+              placeholder={'Vedic Astrology and Kundali Analysis\nSpiritual Healing and Guidance'}
+            />
+          </label>
+
+          <label style={{ display: 'block', marginTop: '1rem' }}>
+            <span>Legacy</span>
+            <textarea
+              rows={4}
+              value={form.legacy}
+              onChange={(e) => setForm((f) => ({ ...f, legacy: e.target.value }))}
+              placeholder="Family lineage / ancestral wisdom"
+            />
+          </label>
+
+          <label style={{ display: 'block', marginTop: '1rem' }}>
+            <span>Vision &amp; philosophy</span>
+            <textarea
+              rows={6}
+              value={form.vision}
+              onChange={(e) => setForm((f) => ({ ...f, vision: e.target.value }))}
+              placeholder="Approach and mission"
+            />
+          </label>
+
+          <label style={{ display: 'block', marginTop: '1rem' }}>
+            <span>Professional profile / bio</span>
+            <textarea
+              rows={6}
               value={form.bio}
               onChange={(e) => setForm((f) => ({ ...f, bio: e.target.value }))}
-              placeholder="Full bio — shown with Read more"
+              placeholder="Short bio fallback if legacy is empty"
             />
           </label>
 

@@ -13,10 +13,14 @@ export async function generateMetadata({ params }) {
     const doc = await getAstrologerBySlug(slug)
     if (!doc) return { title: 'Astrologer' }
     const data = doc.toPublicJSON()
-    const title = `${data.name} | Certified Vedic Astrologer`
+    const brand = data.brand || data.subtitle || ''
+    const title = brand
+      ? `${data.name} | ${brand}`
+      : `${data.name} | Vedic Astrologer`
     const description =
       data.highlight ||
-      `Book a private Jyotish consultation with ${data.name} — ${data.subtitle || data.title}. Kundli analysis, career, marriage, match making & remedies.`
+      data.motto ||
+      `Book a private consultation with ${data.name} — ${data.title || 'Astrologer'}. Kundli analysis, spiritual healing, career, relationships & remedies.`
     return {
       title,
       description,

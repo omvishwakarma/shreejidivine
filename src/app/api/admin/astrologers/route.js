@@ -10,8 +10,13 @@ const createSchema = z.object({
   slug: z.string().optional(),
   title: z.string().max(120).optional(),
   subtitle: z.string().max(160).optional(),
+  brand: z.string().max(120).optional(),
   photo: z.string().max(500).optional(),
   qualifications: z.array(z.string().max(200)).max(30).optional(),
+  expertise: z.array(z.string().max(200)).max(40).optional(),
+  legacy: z.string().max(4000).optional(),
+  vision: z.string().max(6000).optional(),
+  motto: z.string().max(240).optional(),
   bio: z.string().max(8000).optional(),
   highlight: z.string().max(400).optional(),
   whatsapp: z.string().max(20).optional(),
@@ -62,14 +67,22 @@ export async function POST(request) {
     const qualifications = (data.qualifications || [])
       .map((q) => String(q || '').trim())
       .filter(Boolean)
+    const expertise = (data.expertise || [])
+      .map((q) => String(q || '').trim())
+      .filter(Boolean)
 
     const doc = await Astrologer.create({
       name: data.name,
       slug,
       title: data.title || 'Certified Astrologer',
       subtitle: data.subtitle || '',
+      brand: data.brand || '',
       photo: safePublicImage(photo, ''),
       qualifications,
+      expertise,
+      legacy: data.legacy || '',
+      vision: data.vision || '',
+      motto: data.motto || '',
       bio: data.bio || '',
       highlight: data.highlight || '',
       whatsapp: String(data.whatsapp || '').replace(/\D/g, '').slice(0, 15),

@@ -7,8 +7,15 @@ const astrologerSchema = new mongoose.Schema(
     slug: { type: String, required: true, unique: true, trim: true, lowercase: true },
     title: { type: String, default: 'Certified Astrologer', trim: true },
     subtitle: { type: String, default: '', trim: true },
+    brand: { type: String, default: '', trim: true },
     photo: { type: String, default: '' },
     qualifications: { type: [String], default: [] },
+    expertise: { type: [String], default: [] },
+    /** Ancestral / legacy paragraph */
+    legacy: { type: String, default: '' },
+    /** Vision & philosophy */
+    vision: { type: String, default: '' },
+    motto: { type: String, default: '', trim: true },
     /** Longer professional bio shown under “Professional profile”. */
     bio: { type: String, default: '' },
     highlight: { type: String, default: '', trim: true },
@@ -21,6 +28,12 @@ const astrologerSchema = new mongoose.Schema(
 
 astrologerSchema.index({ active: 1, sortOrder: 1 })
 
+function cleanList(values) {
+  return Array.isArray(values)
+    ? values.map((q) => String(q || '').trim()).filter(Boolean)
+    : []
+}
+
 astrologerSchema.methods.toJSONSafe = function () {
   return {
     id: this._id.toString(),
@@ -28,10 +41,13 @@ astrologerSchema.methods.toJSONSafe = function () {
     slug: this.slug,
     title: this.title || 'Certified Astrologer',
     subtitle: this.subtitle || '',
+    brand: this.brand || '',
     photo: safePublicImage(this.photo, ''),
-    qualifications: Array.isArray(this.qualifications)
-      ? this.qualifications.map((q) => String(q || '').trim()).filter(Boolean)
-      : [],
+    qualifications: cleanList(this.qualifications),
+    expertise: cleanList(this.expertise),
+    legacy: this.legacy || '',
+    vision: this.vision || '',
+    motto: this.motto || '',
     bio: this.bio || '',
     highlight: this.highlight || '',
     whatsapp: this.whatsapp || '',
@@ -49,8 +65,13 @@ astrologerSchema.methods.toPublicJSON = function () {
     slug: full.slug,
     title: full.title,
     subtitle: full.subtitle,
+    brand: full.brand,
     photo: full.photo,
     qualifications: full.qualifications,
+    expertise: full.expertise,
+    legacy: full.legacy,
+    vision: full.vision,
+    motto: full.motto,
     bio: full.bio,
     highlight: full.highlight,
     whatsapp: full.whatsapp,

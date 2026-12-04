@@ -16,15 +16,22 @@ import './astrologer.css'
 function waHref(number, name, extra = '') {
   const phone = String(number || WHATSAPP_NUMBER || '').replace(/\D/g, '')
   if (!phone) return '#'
-  const base = `Namaste, I would like a Jyotish consultation with ${name || 'your astrologer'}.`
+  const base = `Namaste, I would like a consultation with ${name || 'your astrologer'}.`
   const text = encodeURIComponent(extra ? `${base}\n\n${extra}` : base)
   return `https://wa.me/${phone}?text=${text}`
 }
 
-function Nav({ name, bookHref, menuOpen, setMenuOpen }) {
+function splitParas(text) {
+  return String(text || '')
+    .split(/\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+}
+
+function Nav({ brand, name, bookHref, menuOpen, setMenuOpen }) {
   const links = [
-    { href: '#about', label: 'About' },
-    { href: '#guidance', label: 'Guidance' },
+    { href: '#legacy', label: 'Legacy' },
+    { href: '#expertise', label: 'Expertise' },
     { href: '#packages', label: 'Packages' },
     { href: '#how', label: 'How it works' },
   ]
@@ -36,7 +43,7 @@ function Nav({ name, bookHref, menuOpen, setMenuOpen }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/logo-transparent.png" alt="" className="astro-nav__logo" />
           <span>
-            <strong>{name}</strong>
+            <strong>{brand || name}</strong>
             <small>{SITE_NAME}</small>
           </span>
         </Link>
@@ -50,7 +57,12 @@ function Nav({ name, bookHref, menuOpen, setMenuOpen }) {
         </nav>
 
         <div className="astro-nav__actions">
-          <a className="astro-btn astro-btn--primary astro-btn--sm" href={bookHref} target="_blank" rel="noopener noreferrer">
+          <a
+            className="astro-btn astro-btn--primary astro-btn--sm"
+            href={bookHref}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Book now
           </a>
           <button
@@ -74,7 +86,12 @@ function Nav({ name, bookHref, menuOpen, setMenuOpen }) {
               {link.label}
             </a>
           ))}
-          <a href={bookHref} target="_blank" rel="noopener noreferrer" onClick={() => setMenuOpen(false)}>
+          <a
+            href={bookHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setMenuOpen(false)}
+          >
             Book consultation
           </a>
           <Link href="/shop" onClick={() => setMenuOpen(false)}>
@@ -87,16 +104,18 @@ function Nav({ name, bookHref, menuOpen, setMenuOpen }) {
 }
 
 export default function AstrologerProfile({ astrologer }) {
-  const [bioOpen, setBioOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
+  const brand = String(astrologer.brand || astrologer.subtitle || '').trim()
+  const motto = String(astrologer.motto || '').trim()
+  const legacy = String(astrologer.legacy || '').trim()
+  const vision = String(astrologer.vision || '').trim()
   const bio = String(astrologer.bio || '').trim()
-  const shortBio = bio.length > 280 ? `${bio.slice(0, 280).trim()}…` : bio
-  const showToggle = bio.length > 280
   const qualifications = Array.isArray(astrologer.qualifications)
     ? astrologer.qualifications
     : []
+  const expertise = Array.isArray(astrologer.expertise) ? astrologer.expertise : []
   const bookHref = waHref(astrologer.whatsapp, astrologer.name)
 
   useEffect(() => {
@@ -116,6 +135,7 @@ export default function AstrologerProfile({ astrologer }) {
   return (
     <div className={`astro-page${scrolled ? ' is-scrolled' : ''}`}>
       <Nav
+        brand={brand}
         name={astrologer.name}
         bookHref={bookHref}
         menuOpen={menuOpen}
@@ -123,7 +143,6 @@ export default function AstrologerProfile({ astrologer }) {
       />
 
       <main id="main-content">
-        {/* —— Hero —— */}
         <section className="astro-hero" aria-label={`${astrologer.name} consultation`}>
           <div className="astro-hero__media">
             {astrologer.photo ? (
@@ -137,16 +156,17 @@ export default function AstrologerProfile({ astrologer }) {
               <div className="astro-hero__img astro-hero__img--empty" aria-hidden="true" />
             )}
             <div className="astro-hero__veil" aria-hidden="true" />
+            <div className="astro-hero__stars" aria-hidden="true" />
           </div>
           <div className="astro-hero__copy">
-            <p className="astro-hero__eyebrow">{astrologer.title || 'Certified Astrologer'}</p>
+            {brand ? <p className="astro-hero__brand">{brand}</p> : null}
             <h1 className="astro-hero__name">{astrologer.name}</h1>
-            {astrologer.subtitle ? (
-              <p className="astro-hero__role">{astrologer.subtitle}</p>
-            ) : null}
+            <p className="astro-hero__role">
+              {astrologer.title || 'Astrologer · Spiritual Healer'}
+            </p>
             <p className="astro-hero__lead">
               {astrologer.highlight ||
-                'Discover the root cause, find the right solutions, and know the right timing — through classical Vedic Jyotish.'}
+                'Ancestral Vedic wisdom for clarity, healing, and informed decisions.'}
             </p>
             <div className="astro-hero__actions">
               <a
@@ -157,66 +177,43 @@ export default function AstrologerProfile({ astrologer }) {
               >
                 Book consultation
               </a>
-              <a className="astro-btn astro-btn--ghost" href="#packages">
-                View packages
+              <a className="astro-btn astro-btn--ghost" href="#expertise">
+                Areas of expertise
               </a>
             </div>
-            <p className="astro-hero__meta">One-to-one · Video or phone · Private & confidential</p>
+            {motto ? <p className="astro-hero__motto">{motto}</p> : null}
           </div>
         </section>
 
-        {/* —— About —— */}
-        <section className="astro-section" id="about" aria-labelledby="astro-about-heading">
-          <div className="container astro-about">
-            <div className="astro-about__intro">
-              <p className="section-label">About</p>
-              <h2 id="astro-about-heading" className="astro-section__title">
-                {astrologer.name}
+        {(legacy || bio) && (
+          <section className="astro-section" id="legacy" aria-labelledby="astro-legacy-heading">
+            <div className="container astro-legacy">
+              <p className="section-label">Legacy</p>
+              <h2 id="astro-legacy-heading" className="astro-section__title">
+                Legacy of Astrological Wisdom
               </h2>
-              <p className="astro-about__role">
-                {[astrologer.title, astrologer.subtitle].filter(Boolean).join(' · ')}
-              </p>
-              {bio ? (
-                <div className="astro-bio">
-                  {(bioOpen || !showToggle ? bio : shortBio)
-                    .split(/\n+/)
-                    .filter(Boolean)
-                    .map((para) => (
-                      <p key={para.slice(0, 48)}>{para}</p>
-                    ))}
-                  {showToggle ? (
-                    <button
-                      type="button"
-                      className="astro-bio__more"
-                      onClick={() => setBioOpen((open) => !open)}
-                      aria-expanded={bioOpen}
-                    >
-                      {bioOpen ? 'Show less' : 'Read more'}
-                    </button>
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
-
-            <div className="astro-about__side">
-              <div className="astro-stats" aria-label="Highlights">
-                <div>
-                  <strong>ICAS</strong>
-                  <span>Certified path</span>
-                </div>
-                <div>
-                  <strong>1:1</strong>
-                  <span>Private sessions</span>
-                </div>
-                <div>
-                  <strong>Vedic</strong>
-                  <span>Classical Jyotish</span>
-                </div>
+              <div className="astro-prose">
+                {splitParas(legacy || bio).map((para) => (
+                  <p key={para.slice(0, 40)}>{para}</p>
+                ))}
               </div>
+            </div>
+          </section>
+        )}
 
+        {(qualifications.length > 0 || expertise.length > 0) && (
+          <section
+            className="astro-section astro-section--night"
+            id="expertise"
+            aria-labelledby="astro-expertise-heading"
+          >
+            <div className="container astro-split">
               {qualifications.length ? (
-                <div className="astro-creds">
-                  <h3>Educational qualifications</h3>
+                <div>
+                  <p className="section-label section-label--gold">Education</p>
+                  <h2 className="astro-section__title astro-section__title--light">
+                    Educational Qualifications
+                  </h2>
                   <ul className="astro-quals">
                     {qualifications.map((item) => (
                       <li key={item}>{item}</li>
@@ -224,11 +221,47 @@ export default function AstrologerProfile({ astrologer }) {
                   </ul>
                 </div>
               ) : null}
-            </div>
-          </div>
-        </section>
 
-        {/* —— Guidance topics —— */}
+              {expertise.length ? (
+                <div>
+                  <p className="section-label section-label--gold">Practice</p>
+                  <h2
+                    id="astro-expertise-heading"
+                    className="astro-section__title astro-section__title--light"
+                  >
+                    Areas of Expertise
+                  </h2>
+                  <ul className="astro-expertise">
+                    {expertise.map((item, index) => (
+                      <li key={item} style={{ '--i': index }}>
+                        <span>{String(index + 1).padStart(2, '0')}</span>
+                        <strong>{item}</strong>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+          </section>
+        )}
+
+        {vision ? (
+          <section className="astro-section" id="vision" aria-labelledby="astro-vision-heading">
+            <div className="container astro-vision">
+              <p className="section-label">Philosophy</p>
+              <h2 id="astro-vision-heading" className="astro-section__title">
+                Vision &amp; Philosophy
+              </h2>
+              <div className="astro-prose astro-prose--wide">
+                {splitParas(vision).map((para) => (
+                  <p key={para.slice(0, 40)}>{para}</p>
+                ))}
+              </div>
+              {motto ? <p className="astro-vision__motto">{motto}</p> : null}
+            </div>
+          </section>
+        ) : null}
+
         <section
           className="astro-section astro-section--soft"
           id="guidance"
@@ -248,11 +281,7 @@ export default function AstrologerProfile({ astrologer }) {
                 <a
                   key={topic.id}
                   className="astro-topic"
-                  href={waHref(
-                    astrologer.whatsapp,
-                    astrologer.name,
-                    `Topic: ${topic.title}`
-                  )}
+                  href={waHref(astrologer.whatsapp, astrologer.name, `Topic: ${topic.title}`)}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -268,7 +297,6 @@ export default function AstrologerProfile({ astrologer }) {
           </div>
         </section>
 
-        {/* —— Packages —— */}
         <section className="astro-section" id="packages" aria-labelledby="astro-pack-heading">
           <div className="container">
             <p className="section-label">Consultations</p>
@@ -314,7 +342,6 @@ export default function AstrologerProfile({ astrologer }) {
           </div>
         </section>
 
-        {/* —— Why —— */}
         <section className="astro-section astro-section--soft" aria-labelledby="astro-why-heading">
           <div className="container">
             <p className="section-label">Approach</p>
@@ -332,7 +359,6 @@ export default function AstrologerProfile({ astrologer }) {
           </div>
         </section>
 
-        {/* —— How it works —— */}
         <section className="astro-section" id="how" aria-labelledby="astro-how-heading">
           <div className="container">
             <p className="section-label">Process</p>
@@ -353,11 +379,10 @@ export default function AstrologerProfile({ astrologer }) {
           </div>
         </section>
 
-        {/* —— Final CTA —— */}
         <section className="astro-cta" aria-labelledby="astro-cta-heading">
           <div className="container astro-cta__inner">
-            <p className="section-label section-label--on-dark">Ready when you are</p>
-            <h2 id="astro-cta-heading">Start with your questions</h2>
+            <p className="section-label section-label--gold">Ready when you are</p>
+            <h2 id="astro-cta-heading">Begin with clarity</h2>
             <p>
               Private, one-to-one consultations — share what is on your mind and we will guide you
               to the right session.

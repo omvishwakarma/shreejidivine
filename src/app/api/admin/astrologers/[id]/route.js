@@ -9,8 +9,13 @@ const updateSchema = z.object({
   slug: z.string().optional(),
   title: z.string().max(120).optional(),
   subtitle: z.string().max(160).optional(),
+  brand: z.string().max(120).optional(),
   photo: z.string().max(500).optional(),
   qualifications: z.array(z.string().max(200)).max(30).optional(),
+  expertise: z.array(z.string().max(200)).max(40).optional(),
+  legacy: z.string().max(4000).optional(),
+  vision: z.string().max(6000).optional(),
+  motto: z.string().max(240).optional(),
   bio: z.string().max(8000).optional(),
   highlight: z.string().max(400).optional(),
   whatsapp: z.string().max(20).optional(),
@@ -45,6 +50,7 @@ export async function PATCH(request, { params }) {
     }
     if (data.title !== undefined) doc.title = data.title
     if (data.subtitle !== undefined) doc.subtitle = data.subtitle
+    if (data.brand !== undefined) doc.brand = data.brand
     if (data.photo !== undefined) {
       const photo = String(data.photo || '').trim()
       if (photo && !isSafePublicImage(photo)) {
@@ -63,6 +69,12 @@ export async function PATCH(request, { params }) {
         .map((q) => String(q || '').trim())
         .filter(Boolean)
     }
+    if (data.expertise !== undefined) {
+      doc.expertise = data.expertise.map((q) => String(q || '').trim()).filter(Boolean)
+    }
+    if (data.legacy !== undefined) doc.legacy = data.legacy
+    if (data.vision !== undefined) doc.vision = data.vision
+    if (data.motto !== undefined) doc.motto = data.motto
     if (data.bio !== undefined) doc.bio = data.bio
     if (data.highlight !== undefined) doc.highlight = data.highlight
     if (data.whatsapp !== undefined) {

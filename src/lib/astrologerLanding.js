@@ -91,20 +91,20 @@ export const CONSULTATION_PACKAGES = [
 
 export const WHY_POINTS = [
   {
-    title: 'Classical ICAS training',
-    text: 'Guidance rooted in Jyotish Praveen & Visharad — traditional principles, clearly explained.',
+    title: 'Ancestral Vedic lineage',
+    text: 'Guidance rooted in a living family tradition of Indian astrology and spiritual sciences.',
   },
   {
-    title: 'Calm, practical sessions',
-    text: 'Complex patterns shared in simple language with space for your questions.',
+    title: 'Clarity over prediction',
+    text: 'Understand yourself and life’s patterns — then choose next steps with confidence.',
   },
   {
-    title: 'Connected chart analysis',
-    text: 'Dasha, transit and birth chart read together — not isolated predictions.',
+    title: 'Authentic spiritual practice',
+    text: 'Mantra, tantric dhoopana, and remedies presented with dignity and responsibility.',
   },
   {
-    title: 'Remedies you can live with',
-    text: 'Simple recommendations that fit daily life, including aligned Rudraksha & rituals.',
+    title: 'Modern life, classical wisdom',
+    text: 'Career, finance, relationships and family wellbeing — read through a timeless lens.',
   },
 ]
 
