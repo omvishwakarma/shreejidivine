@@ -64,7 +64,7 @@ export default function CancellationPolicyPage() {
         </p>
         <p>
           A wrong, damaged, or defective product is a replacement request, not a cancellation.
-          Contact us within 1 day of delivery and include the unboxing video required by that
+          Contact us within 10 days of delivery and include the unboxing video required by that
           policy.
         </p>
       </section>

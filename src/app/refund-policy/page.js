@@ -6,7 +6,7 @@ import '../ecom.css'
 export const metadata = {
   title: 'Refund & Return Policy',
   description:
-    'Shreeji Divine 1-day replacement policy for wrong, damaged, or defective products. Unboxing video is required. Refunds are issued as store credit except in exceptional cases.',
+    'Shreeji Divine 10-day replacement policy for wrong, damaged, or defective products. Unboxing video is required. Refunds are issued as store credit except in exceptional cases.',
   alternates: { canonical: '/refund-policy' },
 }
 
@@ -23,11 +23,11 @@ export default function RefundPolicyPage() {
           <section>
             <h2>1. Replacement Period</h2>
             <p>
-              We offer a <strong>1-day replacement policy</strong>.
+              We offer a <strong>10-day replacement policy</strong>.
             </p>
             <p>
               If you receive a wrong, damaged, or defective product, you must contact us{' '}
-              <strong>within 1 day of receiving your order</strong>.
+              <strong>within 10 days of receiving your order</strong>.
             </p>
             <p>Requests received after this period may not be accepted.</p>
           </section>
@@ -82,7 +82,7 @@ export default function RefundPolicyPage() {
               <li>Product returned without its original packaging</li>
               <li>Product returned without the original box, inserts, or accessories</li>
               <li>Product not returned in the same condition in which it was received</li>
-              <li>Claims submitted after the 1-day replacement period</li>
+              <li>Claims submitted after the 10-day replacement period</li>
               <li>Products purchased during sale/clearance offers, wherever specifically mentioned</li>
               <li>Gift cards</li>
               <li>
@@ -247,7 +247,7 @@ export default function RefundPolicyPage() {
             <h2>14. Contact Us</h2>
             <p>
               If you receive a damaged, defective, or incorrect product, please contact us{' '}
-              <strong>as soon as possible and within 1 day of delivery</strong>.
+              <strong>as soon as possible and within 10 days of delivery</strong>.
             </p>
             <p>
               For support regarding an existing return or replacement request, write to{' '}
