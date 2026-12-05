@@ -1,0 +1,28 @@
+# Google Merchant Center requires empty Disallow for Googlebot + Googlebot-image.
+# https://support.google.com/merchants/answer/12467444
+
+User-agent: Googlebot
+Disallow:
+
+User-agent: Googlebot-image
+Disallow:
+
+User-agent: Googlebot-Image
+Disallow:
+
+User-agent: AdsBot-Google
+Disallow:
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /profile
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+Disallow: /reset-password
+
+Sitemap: https://www.shreejidivine.co/sitemap.xml
